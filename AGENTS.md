@@ -1,10 +1,20 @@
-# AGENTS.md — algocode
+# AGENTS.md
 
-Guidelines for Human and AI agent collaboration on `semcod/algocode`.
+<!-- wellmanifest:source-links:v1 -->
+## Managed standard sources
 
-## Principles
+- Repository: `semcod/algocode`
+- Local adoption manifest: [.governance/manifest.json](.governance/manifest.json)
+- Host contract: [.governance/agent-hosts.json](.governance/agent-hosts.json)
 
-1. **Deterministic by Default**: Use algorithmic matching, AST inspection, and hash verification before invoking LLMs.
-2. **NL-DSL-LLM Standard Compliance**: Maintain parity across Natural Language (Polish/English), canonical DSL verbs, and MCP interface.
-3. **Model Context Protocol (MCP)**: AI agents should leverage `algocode mcp` tools rather than running ad-hoc shell commands when analyzing codebases.
-4. **No Regressions**: All changes must pass `python3 -m unittest discover tests` with 0 failures.
+<!-- end wellmanifest:source-links:v1 -->
+
+This repository follows the `wellmanifest/new-project` policy-as-code standard.
+Fail-closed. Do not write code until this contract is followed.
+
+1. Read `AGENTS.md` and `.governance/manifest.json`.
+2. Allocate tickets only through `./project/new-ticket.sh`. Never commit on `main` or a dirty primary checkout.
+3. Work in a canonical worktree v5 (`.worktrees/ticket-NNN--slug`).
+4. Stay inside that ticket's `intent.json` `allowedPaths`.
+5. Put every final result in the owning repository through its ticket: reports and analyses under `docs/` per `wellmanifest/docs`, error runbooks under `errors/` per `wellmanifest/logs`, and runtime leases under `.subactor/leases/`. Never leave outputs or state only in `~/.local/state`, `/tmp`, or scratchpads.
+6. Run `./project/governance-check.sh` before claiming done.
