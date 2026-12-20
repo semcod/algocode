@@ -1,0 +1,93 @@
+{
+  "schema": "new-project.intent/v3",
+  "ticket": "ticket-002",
+  "summary": "Align AlgoCode NL-DSL-MCP bridge with typed ApiFit profile",
+  "workstream": "application",
+  "classification": {
+    "kind": "FEATURE",
+    "priority": "P2",
+    "origin": "requested"
+  },
+  "allowedPaths": [
+    "project/ticket-002/**",
+    "TODO.md",
+    "project/TICKETS.md",
+    "src/algocode/**",
+    "tests/**"
+  ],
+  "forbiddenPaths": [
+    "project/ticket-*/user-*.md"
+  ],
+  "stacks": [],
+  "dependsOn": [],
+  "conflictsWith": [],
+  "integrationTicket": null,
+  "delivery": {
+    "acceptedBaseSha": "fae43b6dc27af7a0b16e58417f8bfb8ea3aa8d09",
+    "architecture": {
+      "components": [
+        {
+          "name": "nl-dsl-mcp-bridge",
+          "paths": [
+            "src/algocode/**"
+          ]
+        },
+        {
+          "name": "apifit-parity-tests",
+          "paths": [
+            "tests/**"
+          ]
+        }
+      ],
+      "dataChanges": [],
+      "decision": "Expose one single typed read-only ApiFit registry (wellmanifest.api-registry/v1) in src/algocode/apifit_registry.py and wire NLDSLLLMBridge, InterfaceAdapters, and CLI subcommands through validated DSLCommand and DSLExecutor.",
+      "interfaceChanges": [],
+      "responsibilityChanges": false,
+      "rollback": "Revert pull request via independent protected publication.",
+      "status": "accepted",
+      "ui": {
+        "evidence": [],
+        "impact": "none",
+        "states": []
+      }
+    },
+    "budgets": {
+      "maxAffectedComponents": 2,
+      "maxImplementationFiles": 9,
+      "maxPublicInterfaceChanges": 2,
+      "maxRuntimeDependencies": 0
+    },
+    "complexity": "M",
+    "estimatedMinutes": 30,
+    "nonGoals": [
+      "No runtime edits to CodeAnalysisEngine or MCPServer transport",
+      "No edits to pyproject.toml or existing baseline test files"
+    ],
+    "outcome": "Align AlgoCode NL-DSL-MCP bridge with typed ApiFit profile (Refs #3, STARTER-011, PLF-016 / PLF-012).",
+    "runtimeDependencies": [],
+    "targetBranch": "main",
+    "validation": [
+      {
+        "commands": [
+          "PYTHONPATH=src:. pytest -q"
+        ],
+        "criterion": "AC-01",
+        "evidence": "All existing 17 baseline tests and new ApiFit parity tests pass."
+      },
+      {
+        "commands": [
+          "PYTHONPATH=src:. python3 -m algocode.cli --self-test"
+        ],
+        "criterion": "AC-02",
+        "evidence": "CLI self-test verifies Layer 1 PL/EN, Layer 2 direct DSL, typed ApiFit registry, inert preview, and Layer 4 MCP parity."
+      },
+      {
+        "commands": [
+          "./project/governance-check.sh --base main"
+        ],
+        "criterion": "AC-03",
+        "evidence": "Native governance check passes with 0 errors and 0 warnings."
+      }
+    ]
+  }
+}
