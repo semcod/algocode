@@ -26,11 +26,14 @@ algocode = "algocode.cli:main"
 packages = ["src/algocode"]
 
 [tool.wellmanifest]
-standard = "0.20.32"
+standard = "0.20.180"
+revision = "efcef82f2e32d8347ab738f8706d1364265af3c1"
+gate = "project/governance-check.sh"
 adopts = [
     "wellmanifest/nl-dsl-llm@0.1.0"
 ]
 
 [tool.pytest.ini_options]
+addopts = "-p wellmanifest_governance"
 testpaths = ["tests"]
-pythonpath = ["src"]
+pythonpath = ["src", "."]

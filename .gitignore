@@ -34,3 +34,20 @@ htmlcov/
 koru.yaml
 .cursor/
 
+
+# Repository-local worktrees and operational state
+/.worktrees/
+/.subactor/leases/
+/.subactor/sessions/
+/.subactor/recovery/
+/.subactor/receipts/
+/.subactor/cache/
+/.subactor/snapshots/
+*.egg
+
+# Explicit first-bootstrap payload leaves
+!/.cursor/
+/.cursor/*
+!/.cursor/rules/
+/.cursor/rules/*
+!/.cursor/rules/new-project-standard.mdc
