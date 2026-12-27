@@ -26,8 +26,8 @@ algocode = "algocode.cli:main"
 packages = ["src/algocode"]
 
 [tool.wellmanifest]
-standard = "0.20.180"
-revision = "efcef82f2e32d8347ab738f8706d1364265af3c1"
+standard = "0.20.186"
+revision = "d27c2562dc9f0d4caa8c0ce77be9db98658e29ac"
 gate = "project/governance-check.sh"
 adopts = [
     "wellmanifest/nl-dsl-llm@0.1.0"
