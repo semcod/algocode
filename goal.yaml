@@ -1,0 +1,19 @@
+version: '1.0'
+project:
+  name: algocode
+  type:
+    - python
+  description: Algorithmic Code & Backlog Analysis Engine with NL-DSL-LLM Architecture and MCP Server
+versioning:
+  strategy: semver
+  files:
+    - VERSION
+    - pyproject.toml:version
+    - src/algocode/__init__.py:__version__
+git:
+  commit:
+    strategy: conventional
+    scope: algocode
+strategies:
+  python:
+    publish_enabled: false
