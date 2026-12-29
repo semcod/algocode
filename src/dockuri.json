@@ -1,0 +1,131 @@
+{
+  "schema": "wellmanifest.dockuri/manifest/v1",
+  "app": "semcod-algocode",
+  "version": "1.0.0",
+  "repository": "https://github.com/semcod/algocode",
+  "authority": "catalog_only_no_execution_grant",
+  "grants_execution_authority": false,
+  "operations": [
+    {
+      "id": "read_algocode_registry",
+      "uri": "proc://semcod-algocode/read-registry/v1",
+      "description": "Return the wellmanifest.api-registry/v1 endpoint registry for algocode.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:registry",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    },
+    {
+      "id": "fold_algocode_text",
+      "uri": "proc://semcod-algocode/fold-text/v1",
+      "description": "Normalize and diacritic-fold input text for deterministic intent matching.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:fold",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string"
+          }
+        }
+      }
+    },
+    {
+      "id": "validate_algocode_prompt_safety",
+      "uri": "proc://semcod-algocode/validate-prompt-safety/v1",
+      "description": "Validate that a natural-language prompt contains no forbidden shell or path patterns.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:validate_prompt_safety",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "match_algocode_exact_intent",
+      "uri": "proc://semcod-algocode/match-exact-intent/v1",
+      "description": "Match a PL/EN prompt exactly to an algocode OperationSpec.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:match_exact_intent",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "prompt"
+        ],
+        "properties": {
+          "prompt": {
+            "type": "string",
+            "minLength": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "parse_algocode_dsl_strict",
+      "uri": "proc://semcod-algocode/parse-dsl-strict/v1",
+      "description": "Strictly parse an algocode DSL command string into OperationSpec and DSLCommand.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:parse_dsl_strict",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": [
+          "text"
+        ],
+        "properties": {
+          "text": {
+            "type": "string",
+            "minLength": 1
+          },
+          "scope_root": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "build_algocode_mcp_tools_manifest",
+      "uri": "proc://semcod-algocode/build-mcp-tools-manifest/v1",
+      "description": "Build the declarative MCP tools manifest derived from algocode operations.",
+      "effects": [
+        "pure"
+      ],
+      "runtimeRef": "src/algocode/apifit_registry.py:build_mcp_tools_manifest",
+      "inputSchema": {
+        "type": "object",
+        "additionalProperties": false,
+        "properties": {}
+      }
+    }
+  ]
+}
