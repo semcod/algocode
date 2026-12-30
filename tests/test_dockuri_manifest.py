@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+import dataclasses
 import importlib
 import json
 import sys
@@ -96,6 +97,46 @@ def test_dockuri_manifest_structure_and_closed_schemas() -> None:
         assert input_schema["type"] == "object"
         assert input_schema["additionalProperties"] is False
         assert isinstance(input_schema["properties"], dict)
+        _assert_closed_schema(op["outputSchema"], f"{op_id}.outputSchema")
+
+
+def _assert_closed_schema(schema: object, path: str) -> None:
+    assert isinstance(schema, dict) and schema, path
+    if "const" in schema:
+        return
+    if "enum" in schema:
+        assert isinstance(schema["enum"], list) and schema["enum"], path
+        return
+    for kw in ("anyOf", "oneOf"):
+        if kw in schema:
+            branches = schema[kw]
+            assert isinstance(branches, list) and branches, path
+            for idx, branch in enumerate(branches):
+                _assert_closed_schema(branch, f"{path}.{kw}[{idx}]")
+            return
+    schema_type = schema.get("type")
+    if isinstance(schema_type, list):
+        assert schema_type and all(isinstance(item, str) and item for item in schema_type), path
+        return
+    assert isinstance(schema_type, str), path
+    if schema_type == "object":
+        additional = schema.get("additionalProperties")
+        assert additional is not None and additional is not True, path
+        if "properties" in schema:
+            assert additional is False, path
+            for key, value in schema["properties"].items():
+                _assert_closed_schema(value, f"{path}.properties.{key}")
+        else:
+            _assert_closed_schema(additional, f"{path}.additionalProperties")
+    elif schema_type == "array":
+        if "prefixItems" in schema:
+            assert isinstance(schema["prefixItems"], list), path
+            for idx, item in enumerate(schema["prefixItems"]):
+                _assert_closed_schema(item, f"{path}.prefixItems[{idx}]")
+        assert "items" in schema, path
+        _assert_closed_schema(schema["items"], f"{path}.items")
+    else:
+        assert schema_type in {"string", "integer", "number", "boolean", "null"}, path
 
 
 def test_runtime_refs_resolve_and_invoke_all_six_operations() -> None:
@@ -105,8 +146,22 @@ def test_runtime_refs_resolve_and_invoke_all_six_operations() -> None:
         by_id[op["id"]] = _resolve_runtime_ref(op["runtimeRef"])
 
     reg = by_id["read_algocode_registry"]()
+    assert set(reg.keys()) == {"schema", "version", "services", "endpoints"}
     assert reg["schema"] == "wellmanifest.api-registry/v1"
     assert len(reg["endpoints"]) == 5
+    assert set(reg["endpoints"][0].keys()) == {
+        "id",
+        "service",
+        "title",
+        "protocol",
+        "readOnly",
+        "effects",
+        "requiresConfirmation",
+        "parameters",
+        "cli",
+        "nlIntents",
+        "x-apifit-context",
+    }
 
     fold = by_id["fold_algocode_text"]
     assert fold("  Sprawdź Konflikty!  ") == "  sprawdz konflikty!  "
@@ -116,6 +171,18 @@ def test_runtime_refs_resolve_and_invoke_all_six_operations() -> None:
 
     match_intent = by_id["match_algocode_exact_intent"]
     spec = match_intent("sprawdz konflikty")
+    assert {f.name for f in dataclasses.fields(spec)} == {
+        "operation_id",
+        "entity",
+        "operation",
+        "mcp_name",
+        "title",
+        "description",
+        "cli_argv",
+        "pl_phrases",
+        "en_phrases",
+        "params",
+    }
     assert spec.operation_id == "algocode.conflict.check"
     assert spec.entity == "conflict"
     assert spec.operation == "check"
@@ -123,10 +190,23 @@ def test_runtime_refs_resolve_and_invoke_all_six_operations() -> None:
     parse_dsl = by_id["parse_algocode_dsl_strict"]
     parsed_spec, parsed_cmd = parse_dsl("conflict.check")
     assert parsed_spec.operation_id == "algocode.conflict.check"
+    assert {f.name for f in dataclasses.fields(parsed_cmd)} == {
+        "entity",
+        "operation",
+        "custom_operation",
+        "arguments",
+        "filters",
+        "idempotency_key",
+        "raw_dsl",
+    }
     assert parsed_cmd.entity == "conflict"
     assert parsed_cmd.operation == "check"
 
     build_tools = by_id["build_algocode_mcp_tools_manifest"]
     tools = build_tools()
     assert isinstance(tools, list) and len(tools) >= 9
-    assert all(isinstance(tool, dict) and "name" in tool for tool in tools)
+    assert all(
+        isinstance(tool, dict)
+        and set(tool.keys()) == {"name", "description", "annotations", "inputSchema"}
+        for tool in tools
+    )
